@@ -1,17 +1,97 @@
-# gilbatech_pos
+# Gilbatech POS
 
-A new Flutter project.
+![Flutter](https://img.shields.io/badge/Flutter-3.x-blue)
+![Dart](https://img.shields.io/badge/Dart-3.x-blue)
+![License](https://img.shields.io/badge/License-Private-red)
 
-## Getting Started
+## Overview
 
-This project is a starting point for a Flutter application.
+Gilbatech POS is an offline-first Point of Sale (POS) system designed for African businesses.
 
-A few resources to get you started if this is your first Flutter project:
+The application enables retailers to manage inventory, sales, customer credit, refunds, reporting, executive dashboards, and receipt printing while continuing to operate without an internet connection.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+---
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Features
+
+- Inventory Management
+- Sales Processing
+- Customer Credit Management
+- Refund Processing
+- Executive Dashboard
+- Sales Analytics
+- Customer Management
+- Bluetooth Receipt Printing
+- PDF Receipt Generation
+- Offline-first Architecture
+- Role-based Access Control
+- Financial Reporting
+
+---
+
+## Technology Stack
+
+### Mobile
+
+- Flutter
+- Dart
+- Provider
+
+### Backend
+
+- Django
+- Django REST Framework
+- PostgreSQL
+
+### Architecture
+
+- Clean Architecture
+- Repository Pattern
+- SOLID Principles
+
+---
+
+## Project Structure
+
+```
+lib/
+ ├── core/
+ ├── features/
+ ├── shared/
+ ├── services/
+ ├── widgets/
+```
+
+---
+
+## Screenshots
+
+Coming soon.
+
+---
+
+## Roadmap
+
+- Multi-store support
+- Cloud synchronization
+- AI Business Insights
+- Multi-language support
+- Online payments
+- Barcode inventory
+
+---
+
+## Author
+
+**Dr. Gilbert Nkurunziza**
+
+Founder — Gilbatech Limited
+
+LinkedIn:
+https://linkedin.com/in/dr-gilbert-nkurunziza-63b998b2
+
+---
+
+## Status
+
+🚧 Active Development
