@@ -1,0 +1,68 @@
+class AppPermissions {
+
+  //////////////////////////////////////////////////
+  // SALES
+  //////////////////////////////////////////////////
+
+  static const makeSale =
+      'make_sale';
+
+  static const refundSale =
+      'refund_sale';
+
+  static const voidSale =
+      'void_sale';
+
+  static const creditSale =
+      'credit_sale';
+
+  //////////////////////////////////////////////////
+  // PRODUCTS
+  //////////////////////////////////////////////////
+
+  static const manageProducts =
+      'manage_products';
+
+  static const manageCategories =
+      'manage_categories';
+
+  static const manageInventory =
+      'manage_inventory';
+
+  //////////////////////////////////////////////////
+  // CUSTOMERS
+  //////////////////////////////////////////////////
+
+  static const manageCustomers =
+      'manage_customers';
+
+  static const customerCredit =
+      'customer_credit';
+
+  //////////////////////////////////////////////////
+  // REPORTS
+  //////////////////////////////////////////////////
+
+  static const viewReports =
+      'view_reports';
+
+  static const exportReports =
+      'export_reports';
+
+  //////////////////////////////////////////////////
+  // BACKUP
+  //////////////////////////////////////////////////
+
+  static const createBackup =
+      'create_backup';
+
+  static const restoreBackup =
+      'restore_backup';
+
+  //////////////////////////////////////////////////
+  // USERS
+  //////////////////////////////////////////////////
+
+  static const manageUsers =
+      'manage_users';
+}

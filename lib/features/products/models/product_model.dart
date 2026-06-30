@@ -1,0 +1,1210 @@
+class ProductModel {
+  //////////////////////////////////////////////////
+  // IDENTIFICATION
+  //////////////////////////////////////////////////
+
+  final String id;
+
+  //////////////////////////////////////////////////
+  // BASIC
+  //////////////////////////////////////////////////
+
+  final String name;
+
+  final String barcode;
+
+  final String category;
+
+  final String supplier;
+
+  //////////////////////////////////////////////////
+  // PRICING
+  //////////////////////////////////////////////////
+
+  final double costPrice;
+
+  final double sellingPrice;
+
+  //////////////////////////////////////////////////
+  // STOCK
+  //////////////////////////////////////////////////
+
+  final int stock;
+
+  final int minStock;
+
+  //////////////////////////////////////////////////
+  // EXPIRY
+  //////////////////////////////////////////////////
+
+  final DateTime? expiryDate;
+
+  //////////////////////////////////////////////////
+  // IMAGE
+  //////////////////////////////////////////////////
+
+  final String imagePath;
+
+  //////////////////////////////////////////////////
+  // STATUS
+  //////////////////////////////////////////////////
+
+  final bool isActive;
+
+  //////////////////////////////////////////////////
+  // AUDIT
+  //////////////////////////////////////////////////
+
+  final String createdBy;
+
+  //////////////////////////////////////////////////
+  // TRANSACTION
+  //////////////////////////////////////////////////
+
+  final String lastTransactionId;
+
+  final bool recoveryRequired;
+
+  final int inventoryVersion;
+
+  final bool inventoryCorrupted;
+
+  //////////////////////////////////////////////////
+  // METADATA
+  //////////////////////////////////////////////////
+
+  final Map<String, dynamic>
+      metadata;
+
+  //////////////////////////////////////////////////
+  // DATES
+  //////////////////////////////////////////////////
+
+  final DateTime createdAt;
+
+  final DateTime? updatedAt;
+
+  //////////////////////////////////////////////////
+  // CONSTRUCTOR
+  //////////////////////////////////////////////////
+
+  const ProductModel({
+    //////////////////////////////////////////////////
+    // IDS
+    //////////////////////////////////////////////////
+
+    required this.id,
+
+    //////////////////////////////////////////////////
+    // BASIC
+    //////////////////////////////////////////////////
+
+    required this.name,
+
+    required this.barcode,
+
+    required this.category,
+
+    required this.supplier,
+
+    //////////////////////////////////////////////////
+    // PRICING
+    //////////////////////////////////////////////////
+
+    required this.costPrice,
+
+    required this.sellingPrice,
+
+    //////////////////////////////////////////////////
+    // STOCK
+    //////////////////////////////////////////////////
+
+    required this.stock,
+
+    required this.minStock,
+
+    //////////////////////////////////////////////////
+    // EXPIRY
+    //////////////////////////////////////////////////
+
+    this.expiryDate,
+
+    //////////////////////////////////////////////////
+    // IMAGE
+    //////////////////////////////////////////////////
+
+    required this.imagePath,
+
+    //////////////////////////////////////////////////
+    // STATUS
+    //////////////////////////////////////////////////
+
+    required this.isActive,
+
+    //////////////////////////////////////////////////
+    // AUDIT
+    //////////////////////////////////////////////////
+
+    required this.createdBy,
+
+    //////////////////////////////////////////////////
+    // TRANSACTION
+    //////////////////////////////////////////////////
+
+    this.lastTransactionId =
+        '',
+
+    this.recoveryRequired =
+        false,
+
+    this.inventoryVersion =
+        1,
+
+    this.inventoryCorrupted =
+        false,
+
+    //////////////////////////////////////////////////
+    // METADATA
+    //////////////////////////////////////////////////
+
+    this.metadata =
+        const {},
+
+    //////////////////////////////////////////////////
+    // DATES
+    //////////////////////////////////////////////////
+
+    required this.createdAt,
+
+    this.updatedAt,
+  });
+
+  //////////////////////////////////////////////////
+  // SAFE STRING
+  //////////////////////////////////////////////////
+
+  static String safeString(
+    dynamic value,
+  ) {
+    try {
+      if (value == null) {
+        return '';
+      }
+
+      return value
+          .toString()
+          .trim();
+    } catch (_) {
+      return '';
+    }
+  }
+
+  //////////////////////////////////////////////////
+  // SAFE DOUBLE
+  //////////////////////////////////////////////////
+
+  static double safeDouble(
+    dynamic value,
+  ) {
+    try {
+      if (value == null) {
+        return 0;
+      }
+
+      if (value is double) {
+        return value;
+      }
+
+      if (value is int) {
+        return value.toDouble();
+      }
+
+      return double.tryParse(
+            value.toString(),
+          ) ??
+          0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  //////////////////////////////////////////////////
+  // SAFE INT
+  //////////////////////////////////////////////////
+
+  static int safeInt(
+    dynamic value,
+  ) {
+    try {
+      if (value == null) {
+        return 0;
+      }
+
+      if (value is int) {
+        return value;
+      }
+
+      return int.tryParse(
+            value.toString(),
+          ) ??
+          0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  //////////////////////////////////////////////////
+  // SAFE BOOL
+  //////////////////////////////////////////////////
+
+  static bool safeBool(
+    dynamic value,
+  ) {
+    try {
+      if (value == null) {
+        return false;
+      }
+
+      if (value is bool) {
+        return value;
+      }
+
+      return value
+              .toString()
+              .toLowerCase() ==
+          'true';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  //////////////////////////////////////////////////
+  // SAFE DATE
+  //////////////////////////////////////////////////
+
+  static DateTime? parseDate(
+    dynamic value,
+  ) {
+    try {
+      if (value == null) {
+        return null;
+      }
+
+      if (value is int) {
+        return DateTime
+            .fromMillisecondsSinceEpoch(
+          value,
+        );
+      }
+
+      return DateTime.tryParse(
+        value.toString(),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  //////////////////////////////////////////////////
+  // CORRUPTED PRODUCT ID
+  //////////////////////////////////////////////////
+
+  static String corruptedId() {
+    return 'CORRUPTED_PRODUCT_${DateTime.now().millisecondsSinceEpoch}';
+  }
+
+  //////////////////////////////////////////////////
+  // NORMALIZED ID
+  //////////////////////////////////////////////////
+
+  String get normalizedId {
+    if (id.trim().isEmpty) {
+      return corruptedId();
+    }
+
+    return id.trim();
+  }
+
+  //////////////////////////////////////////////////
+  // VALID
+  //////////////////////////////////////////////////
+
+  bool get isValid {
+    //////////////////////////////////////////////////
+    // INVALID ID
+    //////////////////////////////////////////////////
+
+    if (id.trim().isEmpty) {
+      return false;
+    }
+
+    //////////////////////////////////////////////////
+    // CORRUPTED ID
+    //////////////////////////////////////////////////
+
+    if (id.startsWith(
+      'CORRUPTED_PRODUCT_',
+    )) {
+      return false;
+    }
+
+    //////////////////////////////////////////////////
+    // NAME
+    //////////////////////////////////////////////////
+
+    if (name.trim().isEmpty) {
+      return false;
+    }
+
+    //////////////////////////////////////////////////
+    // PRICES
+    //////////////////////////////////////////////////
+
+    if (costPrice < 0) {
+      return false;
+    }
+
+    if (sellingPrice < 0) {
+      return false;
+    }
+
+    //////////////////////////////////////////////////
+    // STOCK
+    //////////////////////////////////////////////////
+
+    if (stock < 0) {
+      return false;
+    }
+
+    return true;
+  }
+
+  //////////////////////////////////////////////////
+  // INVENTORY HEALTH
+  //////////////////////////////////////////////////
+
+  bool get hasInventoryIssue {
+    return inventoryCorrupted ||
+        stock < 0;
+  }
+
+  bool get needsRepair {
+    return hasInventoryIssue ||
+        recoveryRequired;
+  }
+
+  bool get canSell {
+    return isActive &&
+        !inventoryCorrupted &&
+        stock > 0 &&
+        isValid;
+  }
+
+  bool get canDeductInventory {
+    return canSell;
+  }
+
+  //////////////////////////////////////////////////
+  // STOCK STATUS
+  //////////////////////////////////////////////////
+
+  bool get isLowStock {
+    return stock <= minStock;
+  }
+
+  bool get isOutOfStock {
+    return stock <= 0;
+  }
+
+  //////////////////////////////////////////////////
+  // EXPIRY
+  //////////////////////////////////////////////////
+
+  bool get isExpired {
+    if (expiryDate == null) {
+      return false;
+    }
+
+    return expiryDate!
+        .isBefore(
+      DateTime.now(),
+    );
+  }
+
+  bool get isExpiringSoon {
+    if (expiryDate == null) {
+      return false;
+    }
+
+    final difference =
+        expiryDate!
+            .difference(
+      DateTime.now(),
+    );
+
+    return difference.inDays <=
+            7 &&
+        !isExpired;
+  }
+
+  //////////////////////////////////////////////////
+  // PROFIT
+  //////////////////////////////////////////////////
+
+  double get profitPerItem {
+    final profit =
+        sellingPrice -
+            costPrice;
+
+    if (profit < 0) {
+      return 0;
+    }
+
+    return profit;
+  }
+
+  double get stockValue {
+    if (stock < 0) {
+      return 0;
+    }
+
+    return stock * costPrice;
+  }
+
+  double get expectedProfit {
+    if (stock < 0) {
+      return 0;
+    }
+
+    return stock *
+        profitPerItem;
+  }
+
+  //////////////////////////////////////////////////
+  // COPY WITH
+  //////////////////////////////////////////////////
+
+  ProductModel copyWith({
+    String? id,
+    String? name,
+    String? barcode,
+    String? category,
+    String? supplier,
+    double? costPrice,
+    double? sellingPrice,
+    int? stock,
+    int? minStock,
+    DateTime? expiryDate,
+    String? imagePath,
+    bool? isActive,
+    String? createdBy,
+    String? lastTransactionId,
+    bool? recoveryRequired,
+    int? inventoryVersion,
+    bool? inventoryCorrupted,
+    Map<String, dynamic>?
+        metadata,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) {
+    //////////////////////////////////////////////////
+    // SAFE ID
+    //////////////////////////////////////////////////
+
+    String safeId =
+        (id ?? this.id)
+            .trim();
+
+    //////////////////////////////////////////////////
+    // CORRUPTION
+    //////////////////////////////////////////////////
+
+    bool corrupted =
+        inventoryCorrupted ??
+            this
+                .inventoryCorrupted;
+
+    //////////////////////////////////////////////////
+    // INVALID ID
+    //////////////////////////////////////////////////
+
+    if (safeId.isEmpty) {
+      safeId =
+          corruptedId();
+
+      corrupted = true;
+    }
+
+    //////////////////////////////////////////////////
+    // RETURN
+    //////////////////////////////////////////////////
+
+    return ProductModel(
+      //////////////////////////////////////////////////
+      // IDS
+      //////////////////////////////////////////////////
+
+      id: safeId,
+
+      //////////////////////////////////////////////////
+      // BASIC
+      //////////////////////////////////////////////////
+
+      name:
+          name ?? this.name,
+
+      barcode:
+          barcode ??
+              this.barcode,
+
+      category:
+          category ??
+              this.category,
+
+      supplier:
+          supplier ??
+              this.supplier,
+
+      //////////////////////////////////////////////////
+      // PRICING
+      //////////////////////////////////////////////////
+
+      costPrice:
+          (costPrice ??
+                      this
+                          .costPrice) <
+                  0
+              ? 0
+              : (costPrice ??
+                  this
+                      .costPrice),
+
+      sellingPrice:
+          (sellingPrice ??
+                      this
+                          .sellingPrice) <
+                  0
+              ? 0
+              : (sellingPrice ??
+                  this
+                      .sellingPrice),
+
+      //////////////////////////////////////////////////
+      // STOCK
+      //////////////////////////////////////////////////
+
+      stock:
+          (stock ??
+                      this.stock) <
+                  0
+              ? 0
+              : (stock ??
+                  this.stock),
+
+      minStock:
+          (minStock ??
+                      this
+                          .minStock) <
+                  0
+              ? 0
+              : (minStock ??
+                  this.minStock),
+
+      //////////////////////////////////////////////////
+      // EXPIRY
+      //////////////////////////////////////////////////
+
+      expiryDate:
+          expiryDate ??
+              this.expiryDate,
+
+      //////////////////////////////////////////////////
+      // IMAGE
+      //////////////////////////////////////////////////
+
+      imagePath:
+          imagePath ??
+              this.imagePath,
+
+      //////////////////////////////////////////////////
+      // STATUS
+      //////////////////////////////////////////////////
+
+      isActive:
+          isActive ??
+              this.isActive,
+
+      //////////////////////////////////////////////////
+      // AUDIT
+      //////////////////////////////////////////////////
+
+      createdBy:
+          createdBy ??
+              this.createdBy,
+
+      //////////////////////////////////////////////////
+      // TRANSACTION
+      //////////////////////////////////////////////////
+
+      lastTransactionId:
+          lastTransactionId ??
+              this
+                  .lastTransactionId,
+
+      recoveryRequired:
+          recoveryRequired ??
+              this
+                  .recoveryRequired,
+
+      inventoryVersion:
+          (inventoryVersion ??
+                  this
+                      .inventoryVersion) <
+              1
+          ? 1
+          : (inventoryVersion ??
+              this
+                  .inventoryVersion),
+
+      inventoryCorrupted:
+          corrupted,
+
+      //////////////////////////////////////////////////
+      // METADATA
+      //////////////////////////////////////////////////
+
+      metadata:
+          Map<String,
+              dynamic>.from(
+        metadata ??
+            this.metadata,
+      ),
+
+      //////////////////////////////////////////////////
+      // DATES
+      //////////////////////////////////////////////////
+
+      createdAt:
+          createdAt ??
+              this.createdAt,
+
+      updatedAt:
+          updatedAt ??
+              this.updatedAt,
+    );
+  }
+
+  //////////////////////////////////////////////////
+  // TO MAP
+  //////////////////////////////////////////////////
+
+  Map<String, dynamic>
+      toMap() {
+    //////////////////////////////////////////////////
+    // SAFE STOCK
+    //////////////////////////////////////////////////
+
+    final safeStock =
+        stock < 0 ? 0 : stock;
+
+    //////////////////////////////////////////////////
+    // SAFE ID
+    //////////////////////////////////////////////////
+
+    final safeId =
+        id.trim().isEmpty
+            ? corruptedId()
+            : id.trim();
+
+    //////////////////////////////////////////////////
+    // CORRUPTION
+    //////////////////////////////////////////////////
+
+    final corrupted =
+        inventoryCorrupted ||
+            stock < 0 ||
+            safeId.startsWith(
+              'CORRUPTED_PRODUCT_',
+            );
+
+    //////////////////////////////////////////////////
+    // RETURN MAP
+    //////////////////////////////////////////////////
+
+    return {
+      //////////////////////////////////////////////////
+      // IDS
+      //////////////////////////////////////////////////
+
+      'id': safeId,
+
+      //////////////////////////////////////////////////
+      // BASIC
+      //////////////////////////////////////////////////
+
+      'name': name.trim(),
+
+      'barcode':
+          barcode.trim(),
+
+      'category':
+          category.trim(),
+
+      'supplier':
+          supplier.trim(),
+
+      //////////////////////////////////////////////////
+      // PRICING
+      //////////////////////////////////////////////////
+
+      'costPrice':
+          costPrice < 0
+              ? 0
+              : costPrice,
+
+      'sellingPrice':
+          sellingPrice < 0
+              ? 0
+              : sellingPrice,
+
+      //////////////////////////////////////////////////
+      // STOCK
+      //////////////////////////////////////////////////
+
+      'stock': safeStock,
+
+      'minStock':
+          minStock < 0
+              ? 0
+              : minStock,
+
+      //////////////////////////////////////////////////
+      // EXPIRY
+      //////////////////////////////////////////////////
+
+      'expiryDate':
+          expiryDate
+              ?.millisecondsSinceEpoch,
+
+      //////////////////////////////////////////////////
+      // IMAGE
+      //////////////////////////////////////////////////
+
+      'imagePath':
+          imagePath,
+
+      //////////////////////////////////////////////////
+      // STATUS
+      //////////////////////////////////////////////////
+
+      'isActive':
+          isActive,
+
+      //////////////////////////////////////////////////
+      // AUDIT
+      //////////////////////////////////////////////////
+
+      'createdBy':
+          createdBy,
+
+      //////////////////////////////////////////////////
+      // TRANSACTION
+      //////////////////////////////////////////////////
+
+      'lastTransactionId':
+          lastTransactionId,
+
+      'recoveryRequired':
+          recoveryRequired ||
+              corrupted,
+
+      'inventoryVersion':
+          inventoryVersion <
+                  1
+              ? 1
+              : inventoryVersion,
+
+      'inventoryCorrupted':
+          corrupted,
+
+      //////////////////////////////////////////////////
+      // METADATA
+      //////////////////////////////////////////////////
+
+      'metadata':
+          Map<String,
+              dynamic>.from(
+        metadata,
+      ),
+
+      //////////////////////////////////////////////////
+      // DATES
+      //////////////////////////////////////////////////
+
+      'createdAt':
+          createdAt
+              .millisecondsSinceEpoch,
+
+      'updatedAt':
+          updatedAt
+              ?.millisecondsSinceEpoch,
+    };
+  }
+
+  //////////////////////////////////////////////////
+  // FROM MAP
+  //////////////////////////////////////////////////
+
+  factory ProductModel.fromMap(
+    Map<dynamic, dynamic> map,
+  ) {
+    //////////////////////////////////////////////////
+    // SAFE METADATA
+    //////////////////////////////////////////////////
+
+    Map<String, dynamic>
+        metadata = {};
+
+    try {
+      final raw =
+          map['metadata'];
+
+      if (raw is Map) {
+        metadata =
+            Map<String,
+                dynamic>.from(
+          raw,
+        );
+      }
+    } catch (_) {}
+
+    //////////////////////////////////////////////////
+    // SAFE STOCK
+    //////////////////////////////////////////////////
+
+    int stock = safeInt(
+      map['stock'],
+    );
+
+    //////////////////////////////////////////////////
+    // CORRUPTION
+    //////////////////////////////////////////////////
+
+    bool corrupted =
+        false;
+
+    if (stock < 0) {
+      stock = 0;
+
+      corrupted = true;
+    }
+
+    //////////////////////////////////////////////////
+    // VERSION
+    //////////////////////////////////////////////////
+
+    int version =
+        safeInt(
+      map['inventoryVersion'],
+    );
+
+    if (version < 1) {
+      version = 1;
+    }
+
+    //////////////////////////////////////////////////
+    // PRODUCT ID
+    //////////////////////////////////////////////////
+
+    String productId =
+        safeString(
+      map['id'],
+    ).trim();
+
+    //////////////////////////////////////////////////
+    // INVALID ID
+    //////////////////////////////////////////////////
+
+    if (productId.isEmpty) {
+      productId =
+          corruptedId();
+
+      corrupted = true;
+    }
+
+    //////////////////////////////////////////////////
+    // CORRUPTED PREFIX
+    //////////////////////////////////////////////////
+
+    if (productId.startsWith(
+      'CORRUPTED_PRODUCT_',
+    )) {
+      corrupted = true;
+    }
+
+    //////////////////////////////////////////////////
+    // RETURN
+    //////////////////////////////////////////////////
+
+    return ProductModel(
+      //////////////////////////////////////////////////
+      // IDS
+      //////////////////////////////////////////////////
+
+      id: productId,
+
+      //////////////////////////////////////////////////
+      // BASIC
+      //////////////////////////////////////////////////
+
+      name: safeString(
+        map['name'],
+      ),
+
+      barcode:
+          safeString(
+        map['barcode'],
+      ),
+
+      category:
+          safeString(
+        map['category'],
+      ),
+
+      supplier:
+          safeString(
+        map['supplier'],
+      ),
+
+      //////////////////////////////////////////////////
+      // PRICING
+      //////////////////////////////////////////////////
+
+      costPrice:
+          safeDouble(
+        map['costPrice'],
+      ),
+
+      sellingPrice:
+          safeDouble(
+        map['sellingPrice'],
+      ),
+
+      //////////////////////////////////////////////////
+      // STOCK
+      //////////////////////////////////////////////////
+
+      stock: stock,
+
+      minStock:
+          safeInt(
+        map['minStock'],
+      ),
+
+      //////////////////////////////////////////////////
+      // EXPIRY
+      //////////////////////////////////////////////////
+
+      expiryDate:
+          parseDate(
+        map['expiryDate'],
+      ),
+
+      //////////////////////////////////////////////////
+      // IMAGE
+      //////////////////////////////////////////////////
+
+      imagePath:
+          safeString(
+        map['imagePath'],
+      ),
+
+      //////////////////////////////////////////////////
+      // STATUS
+      //////////////////////////////////////////////////
+
+      isActive:
+          safeBool(
+        map['isActive'],
+      ),
+
+      //////////////////////////////////////////////////
+      // AUDIT
+      //////////////////////////////////////////////////
+
+      createdBy:
+          safeString(
+        map['createdBy'],
+      ),
+
+      //////////////////////////////////////////////////
+      // TRANSACTION
+      //////////////////////////////////////////////////
+
+      lastTransactionId:
+          safeString(
+        map[
+            'lastTransactionId'],
+      ),
+
+      recoveryRequired:
+          corrupted ||
+              safeBool(
+                map[
+                    'recoveryRequired'],
+              ),
+
+      inventoryVersion:
+          version,
+
+      inventoryCorrupted:
+          corrupted ||
+              safeBool(
+                map[
+                    'inventoryCorrupted'],
+              ),
+
+      //////////////////////////////////////////////////
+      // METADATA
+      //////////////////////////////////////////////////
+
+      metadata:
+          Map<String,
+              dynamic>.from(
+        metadata,
+      ),
+
+      //////////////////////////////////////////////////
+      // DATES
+      //////////////////////////////////////////////////
+
+      createdAt:
+          parseDate(
+            map['createdAt'],
+          ) ??
+          DateTime.now(),
+
+      updatedAt:
+          parseDate(
+        map['updatedAt'],
+      ),
+    );
+  }
+
+  //////////////////////////////////////////////////
+  // EMPTY
+  //////////////////////////////////////////////////
+
+  factory ProductModel.empty() {
+    return ProductModel(
+      //////////////////////////////////////////////////
+      // IDS
+      //////////////////////////////////////////////////
+
+      id: corruptedId(),
+
+      //////////////////////////////////////////////////
+      // BASIC
+      //////////////////////////////////////////////////
+
+      name: '',
+
+      barcode: '',
+
+      category: '',
+
+      supplier: '',
+
+      //////////////////////////////////////////////////
+      // PRICING
+      //////////////////////////////////////////////////
+
+      costPrice: 0,
+
+      sellingPrice: 0,
+
+      //////////////////////////////////////////////////
+      // STOCK
+      //////////////////////////////////////////////////
+
+      stock: 0,
+
+      minStock: 5,
+
+      //////////////////////////////////////////////////
+      // EXPIRY
+      //////////////////////////////////////////////////
+
+      expiryDate: null,
+
+      //////////////////////////////////////////////////
+      // IMAGE
+      //////////////////////////////////////////////////
+
+      imagePath: '',
+
+      //////////////////////////////////////////////////
+      // STATUS
+      //////////////////////////////////////////////////
+
+      isActive: false,
+
+      //////////////////////////////////////////////////
+      // AUDIT
+      //////////////////////////////////////////////////
+
+      createdBy: '',
+
+      //////////////////////////////////////////////////
+      // TRANSACTION
+      //////////////////////////////////////////////////
+
+      lastTransactionId:
+          '',
+
+      recoveryRequired:
+          true,
+
+      inventoryVersion:
+          1,
+
+      inventoryCorrupted:
+          true,
+
+      //////////////////////////////////////////////////
+      // METADATA
+      //////////////////////////////////////////////////
+
+      metadata:
+          const {},
+
+      //////////////////////////////////////////////////
+      // DATES
+      //////////////////////////////////////////////////
+
+      createdAt:
+          DateTime.now(),
+
+      updatedAt: null,
+    );
+  }
+
+  //////////////////////////////////////////////////
+  // TO STRING
+  //////////////////////////////////////////////////
+
+  @override
+  String toString() {
+    return '''
+ProductModel(
+  id: $id,
+  name: $name,
+  barcode: $barcode,
+  stock: $stock,
+  inventoryVersion: $inventoryVersion,
+  inventoryCorrupted: $inventoryCorrupted,
+  recoveryRequired: $recoveryRequired
+)
+''';
+  }
+}

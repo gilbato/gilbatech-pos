@@ -1,0 +1,3 @@
+class CustomerBlacklistService {
+  CustomerBlacklistService._();
+}

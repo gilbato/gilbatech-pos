@@ -1,0 +1,358 @@
+
+//////////////////////////////////////////////////
+// TRANSACTION STATES
+//////////////////////////////////////////////////
+library;
+
+enum TransactionState {
+  //////////////////////////////////////////////////
+  // CREATED
+  // NOT YET EXECUTED
+  //////////////////////////////////////////////////
+
+  pending,
+
+  //////////////////////////////////////////////////
+  // LOCK ACQUIRED
+  // PREPARING EXECUTION
+  //////////////////////////////////////////////////
+
+  preparing,
+
+  //////////////////////////////////////////////////
+  // ACTIVE EXECUTION
+  //////////////////////////////////////////////////
+
+  processing,
+
+  //////////////////////////////////////////////////
+  // WAITING FOR RECOVERY
+  //////////////////////////////////////////////////
+
+  recoveryPending,
+
+  //////////////////////////////////////////////////
+  // CURRENTLY RECOVERING
+  //////////////////////////////////////////////////
+
+  recovering,
+
+  //////////////////////////////////////////////////
+  // SUCCESSFULLY COMPLETED
+  //////////////////////////////////////////////////
+
+  completed,
+
+  //////////////////////////////////////////////////
+  // SAFELY ROLLED BACK
+  //////////////////////////////////////////////////
+
+  rolledBack,
+
+  //////////////////////////////////////////////////
+  // FAILED
+  // RETRY POSSIBLE
+  //////////////////////////////////////////////////
+
+  failed,
+
+  //////////////////////////////////////////////////
+  // FAILED PERMANENTLY
+  // NO MORE RETRIES
+  //////////////////////////////////////////////////
+
+  abandoned,
+}
+
+//////////////////////////////////////////////////
+// EXTENSIONS
+//////////////////////////////////////////////////
+
+extension TransactionStateExtension
+    on TransactionState {
+  //////////////////////////////////////////////////
+  // LABEL
+  //////////////////////////////////////////////////
+
+  String get label {
+    switch (this) {
+      case TransactionState
+          .pending:
+        return 'Pending';
+
+      case TransactionState
+          .preparing:
+        return 'Preparing';
+
+      case TransactionState
+          .processing:
+        return 'Processing';
+
+      case TransactionState
+          .recoveryPending:
+        return 'Recovery Pending';
+
+      case TransactionState
+          .recovering:
+        return 'Recovering';
+
+      case TransactionState
+          .completed:
+        return 'Completed';
+
+      case TransactionState
+          .rolledBack:
+        return 'Rolled Back';
+
+      case TransactionState
+          .failed:
+        return 'Failed';
+
+      case TransactionState
+          .abandoned:
+        return 'Abandoned';
+    }
+  }
+
+  //////////////////////////////////////////////////
+  // SERIALIZATION VALUE
+  //////////////////////////////////////////////////
+
+  String get value {
+    return name;
+  }
+
+  //////////////////////////////////////////////////
+  // TERMINAL STATES
+  //////////////////////////////////////////////////
+
+  bool get isTerminal {
+    return this ==
+            TransactionState
+                .completed ||
+        this ==
+            TransactionState
+                .rolledBack ||
+        this ==
+            TransactionState
+                .abandoned;
+  }
+
+  //////////////////////////////////////////////////
+  // ACTIVE STATES
+  //////////////////////////////////////////////////
+
+  bool get isActive {
+    return this ==
+            TransactionState
+                .preparing ||
+        this ==
+            TransactionState
+                .processing ||
+        this ==
+            TransactionState
+                .recovering;
+  }
+
+  //////////////////////////////////////////////////
+  // RECOVERY STATES
+  //////////////////////////////////////////////////
+
+  bool get requiresRecovery {
+    return this ==
+            TransactionState
+                .failed ||
+        this ==
+            TransactionState
+                .recoveryPending ||
+        this ==
+            TransactionState
+                .recovering;
+  }
+
+  //////////////////////////////////////////////////
+  // SUCCESS
+  //////////////////////////////////////////////////
+
+  bool get isSuccessful {
+    return this ==
+        TransactionState
+            .completed;
+  }
+
+  //////////////////////////////////////////////////
+  // FAILURE
+  //////////////////////////////////////////////////
+
+  bool get isFailure {
+    return this ==
+            TransactionState
+                .failed ||
+        this ==
+            TransactionState
+                .abandoned;
+  }
+
+  //////////////////////////////////////////////////
+  // ROLLBACK
+  //////////////////////////////////////////////////
+
+  bool get isRollback {
+    return this ==
+        TransactionState
+            .rolledBack;
+  }
+
+  //////////////////////////////////////////////////
+  // CAN RETRY
+  //////////////////////////////////////////////////
+
+  bool get canRetry {
+    return this ==
+            TransactionState
+                .failed ||
+        this ==
+            TransactionState
+                .recoveryPending;
+  }
+
+  //////////////////////////////////////////////////
+  // CAN EXECUTE
+  //////////////////////////////////////////////////
+
+  bool get canExecute {
+    return this ==
+            TransactionState
+                .pending ||
+        this ==
+            TransactionState
+                .failed ||
+        this ==
+            TransactionState
+                .recoveryPending;
+  }
+
+  //////////////////////////////////////////////////
+  // IS FINALIZED
+  //////////////////////////////////////////////////
+
+  bool get isFinalized {
+    return isTerminal;
+  }
+
+  //////////////////////////////////////////////////
+  // IS RECOVERING
+  //////////////////////////////////////////////////
+
+  bool get isRecoveringState {
+    return this ==
+            TransactionState
+                .recovering ||
+        this ==
+            TransactionState
+                .recoveryPending;
+  }
+
+  //////////////////////////////////////////////////
+  // SHOULD RELEASE LOCK
+  //////////////////////////////////////////////////
+
+  bool get shouldReleaseLock {
+    return isTerminal ||
+        isFailure;
+  }
+
+  //////////////////////////////////////////////////
+  // SHOULD PERSIST
+  //////////////////////////////////////////////////
+
+  bool get shouldPersist {
+    return true;
+  }
+}
+
+//////////////////////////////////////////////////
+// SAFE PARSER
+//////////////////////////////////////////////////
+
+class TransactionStateParser {
+  TransactionStateParser._();
+
+  //////////////////////////////////////////////////
+  // FROM STRING
+  //////////////////////////////////////////////////
+
+  static TransactionState
+      fromString(
+    dynamic value,
+  ) {
+    try {
+      //////////////////////////////////////////////////
+      // NULL
+      //////////////////////////////////////////////////
+
+      if (value == null) {
+        return TransactionState
+            .pending;
+      }
+
+      //////////////////////////////////////////////////
+      // STRING
+      //////////////////////////////////////////////////
+
+      final state =
+          value
+              .toString()
+              .trim();
+
+      //////////////////////////////////////////////////
+      // EMPTY
+      //////////////////////////////////////////////////
+
+      if (state.isEmpty) {
+        return TransactionState
+            .pending;
+      }
+
+      //////////////////////////////////////////////////
+      // MATCH
+      //////////////////////////////////////////////////
+
+      for (final item
+          in TransactionState
+              .values) {
+        if (item.name ==
+            state) {
+          return item;
+        }
+      }
+
+      //////////////////////////////////////////////////
+      // FALLBACK
+      //////////////////////////////////////////////////
+
+      return TransactionState
+          .pending;
+    } catch (_) {
+      return TransactionState
+          .pending;
+    }
+  }
+
+  //////////////////////////////////////////////////
+  // SAFE SERIALIZATION
+  //////////////////////////////////////////////////
+
+  static String toStringValue(
+    TransactionState state,
+  ) {
+    try {
+      return state.name;
+    } catch (_) {
+      return TransactionState
+          .pending
+          .name;
+    }
+  }
+}
+

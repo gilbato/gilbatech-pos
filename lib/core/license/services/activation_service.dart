@@ -1,0 +1,272 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+
+//////////////////////////////////////////////////
+// LICENSE
+//////////////////////////////////////////////////
+
+import '../models/license_model.dart';
+
+import '../models/license_status.dart';
+
+//////////////////////////////////////////////////
+// CONFIG
+//////////////////////////////////////////////////
+
+import '../utils/license_config.dart';
+
+//////////////////////////////////////////////////
+// SERVICES
+//////////////////////////////////////////////////
+
+import 'license_service.dart';
+
+class ActivationService {
+  ActivationService._();
+
+  //////////////////////////////////////////////////
+  // MASTER SECRET
+  //////////////////////////////////////////////////
+
+  static const String
+      masterSecret =
+      'GILBATECH_SECURE_V1';
+
+  //////////////////////////////////////////////////
+  // GENERATE LICENSE KEY
+  //////////////////////////////////////////////////
+
+  static String
+      generateLicenseKey(
+    String deviceId,
+  ) {
+    //////////////////////////////////////////////////
+    // RAW
+    //////////////////////////////////////////////////
+
+    final raw =
+        '$deviceId-$masterSecret';
+
+    //////////////////////////////////////////////////
+    // HASH
+    //////////////////////////////////////////////////
+
+    final bytes =
+        utf8.encode(raw);
+
+    final digest =
+        sha256.convert(bytes);
+
+    //////////////////////////////////////////////////
+    // FORMAT
+    //////////////////////////////////////////////////
+
+    return digest.toString()
+        .substring(
+          0,
+          24,
+        )
+        .toUpperCase();
+  }
+
+  //////////////////////////////////////////////////
+  // VALIDATE KEY
+  //////////////////////////////////////////////////
+
+  static bool validateKey({
+    required String enteredKey,
+
+    required String deviceId,
+  }) {
+    try {
+      //////////////////////////////////////////////////
+      // EXPECTED
+      //////////////////////////////////////////////////
+
+      final expected =
+          generateLicenseKey(
+        deviceId,
+      );
+
+      //////////////////////////////////////////////////
+      // CLEAN
+      //////////////////////////////////////////////////
+
+      final cleanKey =
+          enteredKey
+              .trim()
+              .toUpperCase();
+
+      //////////////////////////////////////////////////
+      // MATCH
+      //////////////////////////////////////////////////
+
+      return cleanKey ==
+          expected;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  //////////////////////////////////////////////////
+  // ACTIVATE PREMIUM
+  //////////////////////////////////////////////////
+
+  static Future<bool>
+      activatePremium({
+    required String enteredKey,
+
+    required String deviceId,
+  }) async {
+    try {
+      //////////////////////////////////////////////////
+      // VALIDATE
+      //////////////////////////////////////////////////
+
+      final valid =
+          validateKey(
+        enteredKey:
+            enteredKey,
+
+        deviceId:
+            deviceId,
+      );
+
+      //////////////////////////////////////////////////
+      // INVALID
+      //////////////////////////////////////////////////
+
+      if (!valid) {
+        return false;
+      }
+
+      //////////////////////////////////////////////////
+      // EXISTING
+      //////////////////////////////////////////////////
+
+      final existing =
+          await LicenseService
+              .getLicense();
+
+      //////////////////////////////////////////////////
+      // NOW
+      //////////////////////////////////////////////////
+
+      final now =
+          DateTime.now();
+
+      //////////////////////////////////////////////////
+      // PREMIUM LICENSE
+      //////////////////////////////////////////////////
+
+      final premiumLicense =
+          LicenseModel(
+        //////////////////////////////////////////////////
+        // LICENSE
+        //////////////////////////////////////////////////
+
+        licenseKey:
+            enteredKey
+                .trim()
+                .toUpperCase(),
+
+        deviceId:
+            deviceId,
+
+        //////////////////////////////////////////////////
+        // DATES
+        //////////////////////////////////////////////////
+
+        firstInstallDate:
+            existing
+                    ?.firstInstallDate ??
+                now,
+
+        expiryDate:
+            now.add(
+          Duration(
+            days:
+                LicenseConfig
+                    .premiumDurationDays,
+          ),
+        ),
+
+        lastValidationDate:
+            now,
+
+        //////////////////////////////////////////////////
+        // STATUS
+        //////////////////////////////////////////////////
+
+        status:
+            LicenseStatus
+                .premium,
+
+        isActive:
+            true,
+
+        //////////////////////////////////////////////////
+        // BUSINESS
+        //////////////////////////////////////////////////
+
+        businessName:
+            existing
+                    ?.businessName ??
+                '',
+      );
+
+      //////////////////////////////////////////////////
+      // SAVE
+      //////////////////////////////////////////////////
+
+      await LicenseService
+          .saveLicense(
+        premiumLicense,
+      );
+
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  //////////////////////////////////////////////////
+  // GENERATE SUPPORT KEY
+  //////////////////////////////////////////////////
+
+  static String
+      generateSupportKey(
+    String deviceId,
+  ) {
+    final raw =
+        '${deviceId}_SUPPORT_$masterSecret';
+
+    final bytes =
+        utf8.encode(raw);
+
+    final digest =
+        sha256.convert(bytes);
+
+    return digest.toString()
+        .substring(
+          0,
+          18,
+        )
+        .toUpperCase();
+  }
+
+  //////////////////////////////////////////////////
+  // MASK LICENSE KEY
+  //////////////////////////////////////////////////
+
+  static String maskLicenseKey(
+    String key,
+  ) {
+    if (key.length < 8) {
+      return '********';
+    }
+
+    return '${key.substring(0, 4)}********${key.substring(key.length - 4)}';
+  }
+}
