@@ -1,4 +1,4 @@
-# Gilbatech POS
+GEBOS 
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-blue)
 ![Dart](https://img.shields.io/badge/Dart-3.x-blue)
